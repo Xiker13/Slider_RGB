@@ -1,75 +1,94 @@
 package org.xiker.controller;
 
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 import org.xiker.model.ModeloRGB;
-import org.xiker.view.VistaRGB;
-import java.awt.Color;
+
+import java.net.URL;
+import java.util.ResourceBundle;
 
 /**
- * Clase Controlador que conecta la Vista y el Modelo.
- * Escucha los eventos de cambio en los Sliders y actualiza el Modelo y la
- * Vista.
- * 
- * @author xiker
+ * JavaFX Controller for the RGB Slider application.
  */
-public class ControladorRGB implements ChangeListener {
+public class ControladorRGB implements Initializable {
 
-    /** Referencia a la vista de la aplicación. */
-    private VistaRGB vista;
+    @FXML
+    private Pane colorDisplay;
 
-    /** Referencia al modelo de datos. */
+    @FXML
+    private Slider redSlider;
+
+    @FXML
+    private Slider greenSlider;
+
+    @FXML
+    private Slider blueSlider;
+
+    @FXML
+    private Label redLabel;
+
+    @FXML
+    private Label greenLabel;
+
+    @FXML
+    private Label blueLabel;
+
     private ModeloRGB modelo;
 
-    /**
-     * Constructor del Controlador.
-     * Inicializa las referencias y agrega los listeners a los componentes de la
-     * vista.
-     * 
-     * @param vista  Instancia de la clase VistaRGB.
-     * @param modelo Instancia de la clase ModeloRGB.
-     */
-    public ControladorRGB(VistaRGB vista, ModeloRGB modelo) {
-        this.vista = vista;
-        this.modelo = modelo;
-
-        // Añadir este controlador como ChangeListener a los sliders de la vista
-        this.vista.getSliderRojo().addChangeListener(this);
-        this.vista.getSliderVerde().addChangeListener(this);
-        this.vista.getSliderAzul().addChangeListener(this);
-
-        // Inicializar la vista con el estado inicial del modelo
-        actualizarVista();
+    public ControladorRGB() {
+        this.modelo = new ModeloRGB();
     }
 
-    /**
-     * Método invocado cuando el estado de algún slider cambia.
-     * Obtiene los valores de la vista, actualiza el modelo y refresca la vista.
-     * 
-     * @param e El evento de cambio.
-     */
     @Override
-    public void stateChanged(ChangeEvent e) {
-        // Obtener valores actuales de la vista
-        int r = vista.getSliderRojo().getValue();
-        int g = vista.getSliderVerde().getValue();
-        int b = vista.getSliderAzul().getValue();
+    public void initialize(URL location, ResourceBundle resources) {
+        // Initialize model with default values
+        modelo.setRojo((int) redSlider.getValue());
+        modelo.setVerde((int) greenSlider.getValue());
+        modelo.setAzul((int) blueSlider.getValue());
 
-        // Actualizar el modelo
-        modelo.setRojo(r);
-        modelo.setVerde(g);
-        modelo.setAzul(b);
+        // Update initial view
+        updateColorDisplay();
+        updateLabels();
 
-        // Actualizar la vista con el color resultante del modelo
-        actualizarVista();
+        // Add listeners to sliders
+        redSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
+            modelo.setRojo(newValue.intValue());
+            updateColorDisplay();
+            redLabel.setText(String.valueOf(newValue.intValue()));
+        });
+
+        greenSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
+            modelo.setVerde(newValue.intValue());
+            updateColorDisplay();
+            greenLabel.setText(String.valueOf(newValue.intValue()));
+        });
+
+        blueSlider.valueProperty().addListener((observable, oldValue, newValue) -> {
+            modelo.setAzul(newValue.intValue());
+            updateColorDisplay();
+            blueLabel.setText(String.valueOf(newValue.intValue()));
+        });
     }
 
-    /**
-     * Método auxiliar para actualizar el panel de color en la vista
-     * basándose en el estado actual del modelo.
-     */
-    private void actualizarVista() {
-        Color colorActual = modelo.getColor();
-        vista.actualizarPanelColor(colorActual);
+    private void updateColorDisplay() {
+        Color color = Color.rgb(modelo.getRojo(), modelo.getVerde(), modelo.getAzul());
+        // Use CSS binding for background color as Pane background is set via region
+        // styles
+        String hex = String.format("#%02X%02X%02X",
+                (int) (color.getRed() * 255),
+                (int) (color.getGreen() * 255),
+                (int) (color.getBlue() * 255));
+
+        colorDisplay.setStyle("-fx-background-color: " + hex + "; -fx-border-color: black; -fx-border-width: 2;");
+    }
+
+    private void updateLabels() {
+        redLabel.setText(String.valueOf(modelo.getRojo()));
+        greenLabel.setText(String.valueOf(modelo.getVerde()));
+        blueLabel.setText(String.valueOf(modelo.getAzul()));
     }
 }

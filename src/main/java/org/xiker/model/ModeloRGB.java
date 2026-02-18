@@ -1,7 +1,5 @@
 package org.xiker.model;
 
-import java.awt.Color;
-
 /**
  * Clase que representa el modelo de datos para la aplicación de selección de
  * color RGB.
@@ -86,11 +84,12 @@ public class ModeloRGB {
     }
 
     /**
-     * Genera un objeto Color de AWT basado en los valores actuales del modelo.
+     * Devuelve una representación en cadena del estado del modelo.
      * 
-     * @return Objeto Color con los valores RGB actuales.
+     * @return Cadena con los valores RGB.
      */
-    public Color getColor() {
-        return new Color(rojo, verde, azul);
+    @Override
+    public String toString() {
+        return String.format("RGB[%d, %d, %d]", rojo, verde, azul);
     }
 }
